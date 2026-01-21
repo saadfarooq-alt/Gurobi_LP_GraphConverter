@@ -15,4 +15,12 @@ def read_lp(file_path):
     """
     # Read the LP file into a Gurobi model
     model = gp.read(file_path)
-  
+    
+  # --- Extract variables ---
+    variables = {}
+    for var in model.getVars():
+        variables[var.varName] = {
+            'lb': var.lb,
+            'ub': var.ub,
+            'type': var.vType  # 'C', 'I', or 'B'
+        }
