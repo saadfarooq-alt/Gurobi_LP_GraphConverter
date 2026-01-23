@@ -10,6 +10,12 @@ def main():
 
     lp_file = sys.argv[1]
 
+    try:
+        variables, constraints = read_lp(lp_file)
+    except Exception as e:
+        print(f"Error reading LP file: {e}")
+        sys.exit(1)
+
     print("\n=== VARIABLES ===")
     for var, info in variables.items():
         print(f"{var}: lb={info['lb']}, ub={info['ub']}, type={info['type']}")
