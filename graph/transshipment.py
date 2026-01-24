@@ -10,17 +10,15 @@ def parse_transshipment_lp(lp_file):
     model = gp.read(lp_file)
 
     # --- Parse objective for costs ---
-    obj = model.getObjective()
     edges = []
 
-    vars_in_obj = obj.getVars()
-    coeffs_in_obj = obj.getCoeffs()
-    for var, coeff in zip(vars_in_obj, coeffs_in_obj):
+    for var in model.getVars():
+        coeff = var.Obj  # This is the objective coefficient for the variable
         match = re.match(r"x_(\w+)_(\w+)", var.varName)
         if match:
             u, v = match.groups()
             edges.append((u, v, coeff))
-
+            
     # --- Parse constraints for node types ---
     supply_nodes = set()
     demand_nodes = set()
