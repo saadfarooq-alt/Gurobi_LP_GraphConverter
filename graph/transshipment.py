@@ -7,20 +7,15 @@ import re
 import sys
 
 def parse_transshipment_lp(lp_file):
-    """
-    Parses a transshipment LP and extracts:
-    - nodes: supply, transshipment, demand
-    - edges with cost weights
-    """
     model = gp.read(lp_file)
 
     # --- Parse objective for costs ---
     obj = model.getObjective()
     edges = []
 
-    for var in model.getVars():
-        coeff = obj.getCoeff(var)
-        # Variable name format: x_S1_T1
+    vars_in_obj = obj.getVars()
+    coeffs_in_obj = obj.getCoeffs()
+    for var, coeff in zip(vars_in_obj, coeffs_in_obj):
         match = re.match(r"x_(\w+)_(\w+)", var.varName)
         if match:
             u, v = match.groups()
@@ -33,7 +28,6 @@ def parse_transshipment_lp(lp_file):
 
     for constr in model.getConstrs():
         name = constr.constrName.lower()
-        # Heuristic based on constraint name
         if "supply" in name:
             for var in model.getVars():
                 if model.getCoeff(constr, var) != 0:
@@ -60,6 +54,7 @@ def parse_transshipment_lp(lp_file):
                             trans_nodes.add(v)
 
     return supply_nodes, trans_nodes, demand_nodes, edges
+
 
 
 def build_graph(supply_nodes, trans_nodes, demand_nodes, edges):
