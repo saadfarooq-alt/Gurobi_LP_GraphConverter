@@ -1,120 +1,34 @@
-# Gurobi LP Graph Visualizer
+# Gurobi LP Graph Converter
 
-## Overview
+Convert Gurobi `.lp` models into graph-oriented structures for inspection and visualization.
 
-Linear programs often encode rich structural information, but that structure is difficult to see when models are represented purely as algebraic constraints. This project provides a tool that **parses Gurobi `.lp` files and converts them into graph representations**, enabling structural inspection, visualization, and analysis of optimization models.
+## What is in this repository
 
-The primary focus of the project is to construct a **constraint–variable bipartite graph**, where:
+This project currently includes two graph workflows:
 
-* Each constraint is represented as a node
-* Each decision variable is represented as a node
-* An edge connects a variable to a constraint if the variable appears in that constraint
-* Edge weights correspond to the variable’s coefficient in the constraint
+1. **General LP → weighted incidence graph**
+   - Reads an LP file with `gurobipy`
+   - Extracts variable/constraint structure
+   - Builds a weighted node–arc incidence matrix
+   - Converts the matrix to a NetworkX graph
+   - Visualizes the resulting graph
 
-This representation makes dependencies explicit and supports both visualization and downstream graph-based analysis.
+2. **Transshipment-focused directed graph utilities**
+   - A small hard-coded transshipment example graph
+   - A parser that infers supply/transshipment/demand node sets from LP variable + constraint naming
 
----
+## Repository layout
 
-## Motivation
-
-When working with large or automatically generated LPs, it is often hard to answer questions such as:
-
-* Which variables interact with which constraints?
-* Are there dense or sparse regions in the model?
-* Does the LP exhibit recognizable structure (e.g., network flow–like behavior)?
-
-By translating LPs into graphs, this tool helps:
-
-* **Debug optimization models**
-* **Understand model structure at scale**
-* **Support teaching and visualization of optimization concepts**
-* **Lay groundwork for structural detection (e.g., flow models, decomposable subproblems)**
-
----
-
-## Features
-
-* Parses standard Gurobi `.lp` files using Gurobi’s native API
-* Extracts variables, constraints, and coefficients reliably
-* Constructs a constraint–variable bipartite graph using NetworkX
-* Stores semantic information as graph attributes (constraint type, coefficients, etc.)
-* Supports graph visualization via standard Python plotting tools
-
----
-
-## High-Level Architecture
-
-The project is structured to separate concerns cleanly:
-
-```
-parser/        # Reads and interprets .lp files
-  └── gurobi_reader.py
-
-graph/         # Converts parsed models into graph representations
-  └── builder.py
-
-visualize/     # Handles layout and visualization
-  └── draw.py
-
-main.py        # Entry point
-```
-
-This design allows the parsing, graph construction, and visualization components to evolve independently.
-
----
-
-## Graph Model
-
-The current implementation builds a **bipartite graph**:
-
-* **Left partition:** Constraints
-* **Right partition:** Variables
-* **Edges:** Variable appears in constraint
-* **Edge attributes:** Coefficient value
-
-This approach is general and works for *any* linear program, regardless of domain.
-
-Future versions may extend this to detect and extract specialized graph structures (e.g., flow networks).
-
----
-
-## Technologies Used
-
-* **Python 3**
-* **Gurobi (`gurobipy`)** for reliable LP parsing
-* **NetworkX** for graph representation and manipulation
-* **Matplotlib / Graphviz** (optional) for visualization
-
----
-
-## Example Use Case
-
-1. Provide a `.lp` file describing a linear program
-2. Parse the model and extract constraints and variables
-3. Construct the corresponding bipartite graph
-4. Visualize or export the graph for analysis
-
-This workflow makes it easier to reason about large or complex LPs beyond raw algebraic form.
-
----
-
-## Limitations
-
-* Requires a working Gurobi installation and license
-* Currently focuses on structural representation, not optimization or solution analysis
-* Visualization layout may become cluttered for very large models
-
----
-
-## Future Work
-
-* Detection of network flow and other special LP structures
-* Interactive visualizations for large graphs
-* Export to GraphML / JSON for downstream tooling
-* Integration with solution values (e.g., highlighting active constraints)
-
----
-
-## Background
-
-This project was developed as an exploration at the intersection of **optimization, graph theory, and software tooling**, with the goal of making mathematical structure more accessible through visualization and analysis.
+```text
+main.py                          # CLI entry point for LP -> incidence matrix -> NetworkX graph
+parser/
+  gurobi_reader.py               # Reads .lp with gurobipy, extracts variables/constraints
+graph/
+  incidence_matrix.py            # Builds weighted incidence matrix
+  nx_builder.py                  # Converts incidence matrix + arc list into NetworkX graph
+  transshipment.py               # Hard-coded directed transshipment demo graph
+examples/
+  example.lp                     # Small generic LP example
+  transshipment.lp               # Transshipment LP example
+  transshipment_eg2.lp           # Additional transshipment-style LP
+  transshipment_graph.py         # LP-driven transshipment graph parser/visualizer
