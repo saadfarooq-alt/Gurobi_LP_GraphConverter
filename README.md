@@ -11,7 +11,7 @@ This project currently includes two graph workflows:
    - Extracts variable/constraint structure
    - Builds a weighted node–arc incidence matrix
    - Converts the matrix to a NetworkX graph
-   - Visualizes the resulting graph
+   - Visualizes the resulting graph in a window
 
 2. **Transshipment-focused directed graph utilities**
    - A small hard-coded transshipment example graph
